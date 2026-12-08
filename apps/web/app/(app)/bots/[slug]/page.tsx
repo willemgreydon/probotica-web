@@ -4,7 +4,14 @@ import { BotDetailPage } from '@/features/bots/components/BotDetailPage';
 import { importedBots } from '@/features/bots/data/imported-bots.server';
 import { toPublicBots } from '@/features/bots/data/public-bots';
 
-export const dynamic = 'force-dynamic';
+// Catalog is fully deterministic (generated from code, no external data).
+// Static generation avoids one full-catalog parse per CDN request.
+export const dynamic = 'auto';
+export const revalidate = 86400; // ISR: regenerate at most once per day
+
+export function generateStaticParams() {
+  return importedBots.map((bot) => ({ slug: bot.slug }));
+}
 
 interface BotDetailRouteProps {
   params: Promise<{ slug: string }>;

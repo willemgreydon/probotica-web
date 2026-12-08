@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Syne } from 'next/font/google';
+import localFont from 'next/font/local';
 import Script from 'next/script';
 import { cookies } from 'next/headers';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
@@ -10,24 +10,26 @@ import { CursorProvider } from '@/components/motion/CursorProvider';
 import { LOCALE_COOKIE, DEFAULT_LOCALE, isLocale } from '@/lib/i18n/config';
 import './globals.css';
 
-const fontBody = Inter({
-  subsets: ['latin'],
+// Self-hosted fonts — avoids Google Fonts network dependency at build time.
+// Files in public/fonts/ downloaded from fonts.gstatic.com (Google Fonts SIL OFL / Apache 2).
+const fontBody = localFont({
+  src: '../public/fonts/inter.woff2',
   variable: '--font-body',
-  weight: ['400', '500', '600', '700'],
+  weight: '100 900',
   display: 'swap',
 });
 
-const fontDisplay = Syne({
-  subsets: ['latin'],
+const fontDisplay = localFont({
+  src: '../public/fonts/syne.woff2',
   variable: '--font-display',
-  weight: ['500', '600', '700', '800'],
+  weight: '400 800',
   display: 'swap',
 });
 
-const fontMono = JetBrains_Mono({
-  subsets: ['latin'],
+const fontMono = localFont({
+  src: '../public/fonts/jetbrains-mono.woff2',
   variable: '--font-mono',
-  weight: ['500', '700'],
+  weight: '100 800',
   display: 'swap',
 });
 
