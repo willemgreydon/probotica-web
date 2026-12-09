@@ -49,7 +49,7 @@ export function AiDemoPanel() {
     try {
       const r = await fetch(`/api/ai/${mode}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-probotica-secret': process.env.NEXT_PUBLIC_PROBOTICA_AI_SECRET ?? '' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ input }),
       });
       setResult((await r.json()) as AiResult);
