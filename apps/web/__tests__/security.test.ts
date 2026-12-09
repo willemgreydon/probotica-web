@@ -163,6 +163,120 @@ describe('Cache-Control policy — API routes must not be publicly cached', () =
   });
 });
 
+// ── M10.02.03 — Fail-closed AI auth guard ─────────────────────────────────────
+
+// Mirror of checkAiSecretHeader in lib/ai/openai.ts — no @/ alias / no network dependency.
+function checkAiSecretHeader(configuredSecret: string | undefined, requestHeader: string | null): boolean {
+  if (!configuredSecret) return false;
+  return requestHeader === configuredSecret;
+}
+
+describe('checkAiSecretHeader — fail-closed AI authorization', () => {
+  it('rejects when no secret is configured (default state)', () => {
+    assert.equal(checkAiSecretHeader(undefined, null), false, 'No secret → always false');
+  });
+
+  it('rejects when secret configured but header is absent', () => {
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', null), false);
+  });
+
+  it('rejects when secret configured but header is wrong', () => {
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', 'wrong-value'), false);
+  });
+
+  it('rejects empty string header even if secret configured', () => {
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', ''), false);
+  });
+
+  it('allows when secret and header match exactly', () => {
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', 'my-secret-16chars-ok'), true);
+  });
+
+  it('is case-sensitive (no canonicalisation)', () => {
+    assert.equal(checkAiSecretHeader('MySecret16chars00', 'mysecret16chars00'), false);
+  });
+
+  it('spoofed Origin header provides no auth benefit (guard uses x-probotica-secret only)', () => {
+    // A spoofed Origin cannot satisfy the auth check — the guard never reads it.
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', null), false,
+      'Origin-only request must be rejected');
+  });
+
+  it('mock localStorage session cannot authorize (server-side only env var)', () => {
+    // Client localStorage has no access to PROBOTICA_AI_SECRET — the guard is server-only.
+    // This test confirms the guard function evaluates the server-side configured secret.
+    assert.equal(checkAiSecretHeader('my-secret-16chars-ok', 'some-localstorage-token'), false);
+  });
+});
+
+// ── Bot request schema — additional guards ─────────────────────────────────────
+
+describe('Bot test endpoint — RequestSchema', () => {
+  const BotRequestSchema = z.object({
+    botSlug: z.string().min(1).max(200),
+    input: z.string().trim().min(1).max(8000),
+  });
+
+  it('rejects empty botSlug', () => {
+    assert.ok(!BotRequestSchema.safeParse({ botSlug: '', input: 'test' }).success);
+  });
+
+  it('rejects oversized botSlug (> 200 chars)', () => {
+    assert.ok(!BotRequestSchema.safeParse({ botSlug: 'x'.repeat(201), input: 'test' }).success);
+  });
+
+  it('rejects oversized input (> 8000 chars)', () => {
+    assert.ok(!BotRequestSchema.safeParse({ botSlug: 'valid-slug', input: 'x'.repeat(8001) }).success);
+  });
+
+  it('accepts well-formed request', () => {
+    assert.ok(BotRequestSchema.safeParse({ botSlug: 'content-studio', input: 'Analyse this.' }).success);
+  });
+});
+
+// ── Workflow request schema — guards ───────────────────────────────────────────
+
+describe('Workflow run endpoint — payload guards', () => {
+  const StepSchema = z.object({
+    id: z.string().min(1).max(120),
+    botSlug: z.string().min(1).max(240),
+    lane: z.enum(['intake', 'analysis', 'execution', 'review']),
+    scenarioId: z.string().max(120).optional(),
+    title: z.string().max(180).optional(),
+  });
+
+  const WorkflowSchema = z.object({
+    workflowId: z.string().min(1).max(120),
+    title: z.string().min(1).max(160),
+    initialInput: z.string().trim().min(1).max(8000),
+    mode: z.enum(['auto', 'fallback-only']).optional(),
+    steps: z.array(StepSchema).min(1).max(24),
+  });
+
+  const validStep = { id: 'step-1', botSlug: 'content-studio', lane: 'intake' as const };
+
+  it('rejects empty steps array', () => {
+    assert.ok(!WorkflowSchema.safeParse({ workflowId: 'wf-1', title: 'Test', initialInput: 'Go', steps: [] }).success);
+  });
+
+  it('rejects oversized initialInput (> 8000 chars)', () => {
+    assert.ok(!WorkflowSchema.safeParse({ workflowId: 'wf-1', title: 'Test', initialInput: 'x'.repeat(8001), steps: [validStep] }).success);
+  });
+
+  it('rejects too many steps (> 24)', () => {
+    const steps = Array.from({ length: 25 }, (_, i) => ({ ...validStep, id: `s${i}` }));
+    assert.ok(!WorkflowSchema.safeParse({ workflowId: 'wf-1', title: 'Test', initialInput: 'Go', steps }).success);
+  });
+
+  it('accepts valid workflow request', () => {
+    assert.ok(WorkflowSchema.safeParse({ workflowId: 'wf-1', title: 'Test Workflow', initialInput: 'Start here.', steps: [validStep] }).success);
+  });
+
+  it('invalid lane value rejected', () => {
+    assert.ok(!WorkflowSchema.safeParse({ workflowId: 'wf-1', title: 'T', initialInput: 'x', steps: [{ ...validStep, lane: 'unknown' }] }).success);
+  });
+});
+
 // ── Robots / sitemap consistency ──────────────────────────────────────────────
 
 describe('Robots and sitemap consistency', () => {

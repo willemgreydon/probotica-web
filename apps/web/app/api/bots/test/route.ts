@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { openai } from '@/lib/ai/openai';
+import { openai, isAiAuthorized } from '@/lib/ai/openai';
 import { botBySlug } from '@/features/bots/data/imported-bots.server';
 import { generateBotOutput } from '@/features/bots/lib/bot-fallback';
 import type { BotTestResponse } from '@/features/bots/lib/bot-types';
@@ -63,7 +63,8 @@ export async function POST(req: Request) {
 
   const model = getSafeModel(bot.model || SAFE_MODEL_FALLBACK);
 
-  if (!openai || bot.status === 'draft') {
+  // fail-closed: live key present but no valid auth → demo path; never real inference
+  if (!openai || bot.status === 'draft' || !isAiAuthorized(req)) {
     const fb = generateBotOutput(bot, input);
     const response: BotTestResponse = {
       ok: true,
