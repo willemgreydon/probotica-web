@@ -175,7 +175,7 @@ export function BotLab({ bots, importStats, initialSelectedSlug }: BotLabProps) 
     try {
       const res = await fetch('/api/bots/test', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-probotica-secret': process.env.NEXT_PUBLIC_PROBOTICA_AI_SECRET ?? '' },
         body: JSON.stringify({ botSlug: selectedBot.slug, input }),
       });
       const json = (await res.json()) as BotTestResponse & { error?: string };
@@ -537,9 +537,8 @@ export function BotLab({ bots, importStats, initialSelectedSlug }: BotLabProps) 
                     color: activeTab === tab.id ? 'var(--primary)' : 'var(--muted-foreground)',
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.7rem',
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    cursor: 'none',
+                    letterSpacing: '0.025em',
+                     cursor: 'none',
                     transition: 'color 140ms ease, border-color 140ms ease',
                     whiteSpace: 'nowrap',
                   }}
