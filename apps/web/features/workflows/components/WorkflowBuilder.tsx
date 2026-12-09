@@ -115,7 +115,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
 
       const res = await fetch('/api/workflows/run', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-probotica-secret': process.env.NEXT_PUBLIC_PROBOTICA_AI_SECRET ?? '' },
         body: JSON.stringify(payload),
       });
 
@@ -163,7 +163,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
             <div style={{ flex: '1 1 280px', minWidth: 0 }}>
               <div className="flex items-center gap-3 mb-2 flex-wrap">
                 <span
-                  className="text-xs px-2 py-0.5 rounded border font-medium uppercase tracking-wider"
+                  className="text-xs px-2 py-0.5 rounded border font-medium"
                   style={{ color: 'var(--accent)', borderColor: 'color-mix(in srgb, var(--accent) 30%, transparent)' }}
                 >
                   {workflow.runtimeComplexity}
@@ -197,7 +197,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
           {/* Template loader */}
           <div className="panel">
             <div className="panel-header">
-              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">{t('product.loadTemplate')}</span>
+              <span className="text-xs font-semibold text-foreground">{t('product.loadTemplate')}</span>
             </div>
             <div className="panel-body">
               <select
@@ -217,7 +217,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
           {/* Add step */}
           <div className="panel">
             <div className="panel-header">
-              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">{t('product.addStep')}</span>
+              <span className="text-xs font-semibold text-foreground">{t('product.addStep')}</span>
             </div>
             <div className="panel-body space-y-2">
               <select
@@ -250,7 +250,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
           {/* Readiness bar */}
           <div className="panel">
             <div className="panel-header">
-              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Readiness</span>
+              <span className="text-xs font-semibold text-foreground">Readiness</span>
             </div>
             <div className="panel-body">
               <div className="flex justify-between text-xs mb-1">
@@ -294,7 +294,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
                 <div className="panel-header" style={{ paddingTop: 10 }}>
                   <div className="flex items-center justify-between">
                     <span
-                      className="text-xs font-semibold uppercase tracking-wider"
+                      className="text-xs font-semibold"
                       style={{ color: LANE_COLORS[lane] }}
                     >
                       {lane}
@@ -384,7 +384,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
           {workflow.steps.length > 0 && (
             <div className="panel">
               <div className="panel-header">
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Execution Rail</span>
+                <span className="text-xs font-semibold text-foreground">Execution Rail</span>
                 {running && (
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5 ml-auto">
                     <span className="w-1.5 h-1.5 rounded-full animate-pulse-dot" style={{ background: 'var(--accent)' }} />
@@ -435,7 +435,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
           {/* Execution input */}
           <div className="panel">
             <div className="panel-header">
-              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Execution Input</span>
+              <span className="text-xs font-semibold text-foreground">Execution Input</span>
             </div>
             <div className="panel-body space-y-3">
               <textarea

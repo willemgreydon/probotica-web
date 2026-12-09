@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { env } from '@/lib/config/env';
 import type { WorkflowExecutionRequest, WorkflowExecutionResult, WorkflowStepResult } from '@/features/workflows/lib/workflow-types';
 
 const StepSchema = z.object({
@@ -35,7 +36,7 @@ export function validateWorkflowExecutionRequest(value: unknown): WorkflowExecut
 async function runSingleStep(baseUrl: string, botSlug: string, input: string, signal: AbortSignal): Promise<BotTestLikeResponse> {
   const res = await fetch(`${baseUrl}/api/bots/test`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(env.PROBOTICA_AI_SECRET ? { 'x-probotica-secret': env.PROBOTICA_AI_SECRET } : {}) },
     body: JSON.stringify({ botSlug, input }),
     cache: 'no-store',
     signal,

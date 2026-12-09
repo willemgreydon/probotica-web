@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { executeWorkflow, validateWorkflowExecutionRequest } from '@/features/workflows/lib/workflow-engine';
+import { isAiAuthorized } from '@/lib/ai/openai';
 
 export const runtime = 'nodejs';
 
@@ -20,7 +21,12 @@ export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
     const request = validateWorkflowExecutionRequest(body);
-    const result = await executeWorkflow(request, resolveBaseUrl(req));
+    // fail-closed: force fallback-only when not authorized; real inference requires auth
+    const authorized = isAiAuthorized(req);
+    const result = await executeWorkflow(
+      authorized ? request : { ...request, mode: 'fallback-only' as const },
+      resolveBaseUrl(req),
+    );
     return noStoreJson(result);
   } catch (error) {
     if (error instanceof ZodError) {
