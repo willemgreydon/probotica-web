@@ -175,7 +175,7 @@ export function BotLab({ bots, importStats, initialSelectedSlug }: BotLabProps) 
     try {
       const res = await fetch('/api/bots/test', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-probotica-secret': process.env.NEXT_PUBLIC_PROBOTICA_AI_SECRET ?? '' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ botSlug: selectedBot.slug, input }),
       });
       const json = (await res.json()) as BotTestResponse & { error?: string };

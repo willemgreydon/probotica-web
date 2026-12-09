@@ -2,8 +2,8 @@ import OpenAI from 'openai';
 import { env } from '@/lib/config/env';
 export const openai = env.OPENAI_API_KEY ? new OpenAI({ apiKey: env.OPENAI_API_KEY }) : null;
 
-// PB-031 boundary: until server-side session auth exists, live inference requires a matching
-// PROBOTICA_AI_SECRET header. Fail-closed: no secret configured = no live inference.
+// PB-031 boundary: browser clients never forward this header; only server-to-server
+// callers (workflow-engine) may present it. Fail-closed: no match = no live inference.
 export function checkAiSecretHeader(configuredSecret: string | undefined, requestHeader: string | null): boolean {
   if (!configuredSecret) return false;
   return requestHeader === configuredSecret;

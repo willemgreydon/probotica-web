@@ -47,6 +47,7 @@ Domains: `bots`, `workspace`, `marketplace`, `runtime`, `workflows`, `knowledge`
 - Server vs client: AI/route handlers are `runtime = 'nodejs'`. Mark client components `'use client'`. `*.server.ts` denotes server-only data.
 - **Always honor `prefers-reduced-motion`** and the accessibility provider. Motion is a feature, never a barrier.
 - Respect the **no-key AI fallback** in any AI-touching change.
+- **Security invariant (IR-001-R04):** Infrastructure secrets must NEVER use `NEXT_PUBLIC_` prefixes, enter browser bundles, or be forwarded by browser client code. `PROBOTICA_AI_SECRET` is server-only. Browser requests are anonymous and always receive demo/fallback responses until PB-031 provides real server-side auth. Any `NEXT_PUBLIC_` credential is a P0 security violation.
 - Full list: [`docs/conventions.md`](./docs/conventions.md).
 
 ## Known truths & active roadmap (don't re-discover these)

@@ -115,7 +115,7 @@ export function WorkflowBuilder({ bots, templates, workflow, onWorkflowChange, o
 
       const res = await fetch('/api/workflows/run', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-probotica-secret': process.env.NEXT_PUBLIC_PROBOTICA_AI_SECRET ?? '' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),
       });
 

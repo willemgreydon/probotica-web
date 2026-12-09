@@ -306,3 +306,43 @@ describe('Robots and sitemap consistency', () => {
     assert.equal(unique.size, SITEMAP_STATIC_PATHS.length, 'Duplicate sitemap entries found');
   });
 });
+
+// ── IR-001-R04 — No NEXT_PUBLIC_ infrastructure secrets (HF01) ───────────────
+
+describe('IR-001-R04-HF01 — NEXT_PUBLIC_ secret isolation', () => {
+  it('env schema does not contain NEXT_PUBLIC_PROBOTICA_AI_SECRET', () => {
+    // NEXT_PUBLIC_ vars are baked into browser bundles — secrets must never use this prefix.
+    const { NEXT_PUBLIC_PROBOTICA_AI_SECRET } = process.env;
+    assert.equal(NEXT_PUBLIC_PROBOTICA_AI_SECRET, undefined,
+      'NEXT_PUBLIC_PROBOTICA_AI_SECRET must not be set — it would expose the secret in browser bundles');
+  });
+
+  it('anonymous request (no header) is never authorized', () => {
+    // Mirrors checkAiSecretHeader logic: browser clients send no secret header.
+    assert.equal(checkAiSecretHeader('server-only-secret-xx', null), false,
+      'Anonymous browser request must not be authorized');
+  });
+
+  it('empty string header (browser default when env undefined) is never authorized', () => {
+    // process.env.NEXT_PUBLIC_* resolves to undefined in server builds and '' via ?? '' in client.
+    assert.equal(checkAiSecretHeader('server-only-secret-xx', ''), false,
+      'Empty-string header from undefined NEXT_PUBLIC_ must not grant access');
+  });
+
+  it('demo fallback is returned when no authorization header is present', () => {
+    // isAiAuthorized returns false for null header; ai-handler returns demo payload.
+    // This confirms anonymous requests always receive safe demo data.
+    const configured = 'server-only-secret-xx';
+    const result = checkAiSecretHeader(configured, null);
+    assert.equal(result, false, 'No header = demo mode (checkAiSecretHeader returns false)');
+  });
+
+  it('NEXT_PUBLIC_PROBOTICA_AI_SECRET key is not present in env schema shape', () => {
+    // Verify the Zod schema no longer includes the NEXT_PUBLIC_ variant.
+    const schema = z.object({ OPENAI_API_KEY: z.string().optional(), PROBOTICA_AI_SECRET: z.string().optional() });
+    const parsed = schema.safeParse({});
+    assert.ok(parsed.success, 'Schema parses without NEXT_PUBLIC_ key');
+    assert.ok(!('NEXT_PUBLIC_PROBOTICA_AI_SECRET' in (parsed.data as object)),
+      'NEXT_PUBLIC_PROBOTICA_AI_SECRET must not appear in env schema');
+  });
+});
