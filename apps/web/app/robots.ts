@@ -18,6 +18,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ROBOTS_DISALLOW,
       },
+      {
+        userAgent: 'meta-externalagent',
+        disallow: '/',
+      },
     ],
     sitemap: `${SITE}/sitemap.xml`,
     host: SITE,
